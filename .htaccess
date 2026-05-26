@@ -1,11 +1,16 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    
-    # Force HTTPS (Optional, tapi disarankan)
-    # RewriteCond %{HTTPS} off
-    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    RewriteBase /
 
-    # Mengalihkan semua request dari Root ke folder /public/
-    RewriteCond %{REQUEST_URI} !^/public/
-    RewriteRule ^(.*)$ public/$1 [L]
+    # Jangan redirect jika request adalah file atau folder yang nyata
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Redirect ke public/ jika bukan file/folder nyata
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
+</IfModule>
+
+# Jika mod_rewrite tidak aktif, tampilkan error yang jelas
+<IfModule !mod_rewrite.c>
+    Header set X-Error "mod_rewrite not enabled"
 </IfModule>
